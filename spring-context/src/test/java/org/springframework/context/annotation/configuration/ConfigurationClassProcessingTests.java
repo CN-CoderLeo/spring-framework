@@ -151,6 +151,7 @@ public class ConfigurationClassProcessingTests {
 		BeanFactory factory = initBeanFactory(SimplestPossibleConfig.class);
 		String stringBean = factory.getBean("stringBean", String.class);
 		assertThat(stringBean).isEqualTo("foo");
+		TestBean testBean = factory.getBean("testBean", TestBean.class);
 	}
 
 	@Test
@@ -435,6 +436,13 @@ public class ConfigurationClassProcessingTests {
 		public @Bean String stringBean() {
 			return "foo";
 		}
+
+
+		@Bean
+		public TestBean testBean(){
+			return new TestBean();
+		}
+
 	}
 
 

@@ -31,6 +31,10 @@ import org.springframework.lang.Nullable;
 import org.springframework.util.ObjectUtils;
 
 /**
+ *  在 Spring 框架中，ApplicationListenerDetector 是一个 BeanPostProcessor，
+ *  用于检测和注册 ApplicationListener 类型的 Bean。它的主要作用是确保在应用上下
+ *  文初始化过程中，所有实现了 ApplicationListener 接口的 Bean 能够被正确地注册到
+ *  ApplicationEventMulticaster 中，以便它们可以接收和处理事件。
  * {@code BeanPostProcessor} that detects beans which implement the {@code ApplicationListener}
  * interface. This catches beans that can't reliably be detected by {@code getBeanNamesForType}
  * and related operations which only work against top-level beans.

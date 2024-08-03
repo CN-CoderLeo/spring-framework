@@ -625,6 +625,7 @@ public class AutowiredAnnotationBeanPostProcessor extends InstantiationAwareBean
 
 		@Override
 		protected void inject(Object bean, @Nullable String beanName, @Nullable PropertyValues pvs) throws Throwable {
+			// autowired属性注入的实现的具体逻辑
 			Field field = (Field) this.member;
 			Object value;
 			if (this.cached) {

@@ -107,9 +107,11 @@ public class DefaultSingletonBeanRegistry extends SimpleAliasRegistry implements
 	/** Map between containing bean names: bean name to Set of bean names that the bean contains. */
 	private final Map<String, Set<String>> containedBeanMap = new ConcurrentHashMap<>(16);
 
+	// 某个 Bean 被哪些其它 Bean 依赖
 	/** Map between dependent bean names: bean name to Set of dependent bean names. */
 	private final Map<String, Set<String>> dependentBeanMap = new ConcurrentHashMap<>(64);
 
+	// 记录 一个 Bean 依赖了哪些 Bean
 	/** Map between depending bean names: bean name to Set of bean names for the bean's dependencies. */
 	private final Map<String, Set<String>> dependenciesForBeanMap = new ConcurrentHashMap<>(64);
 
@@ -151,12 +153,21 @@ public class DefaultSingletonBeanRegistry extends SimpleAliasRegistry implements
 	 * @param beanName the name of the bean
 	 * @param singletonFactory the factory for the singleton object
 	 */
+	//解决循环依赖的关键方法
 	protected void addSingletonFactory(String beanName, ObjectFactory<?> singletonFactory) {
 		Assert.notNull(singletonFactory, "Singleton factory must not be null");
 		synchronized (this.singletonObjects) {
+			//检查一级缓存singletonObjects是否已经包含了指定名称的单例Bean. 如果已经包含,
+			//则说明该Bean已经被创建, 不需要再处理
 			if (!this.singletonObjects.containsKey(beanName)) {
+
+				//将bean的ObjectFactory添加到三级缓存, 许提前暴露Bean引用
 				this.singletonFactories.put(beanName, singletonFactory);
+
+				//从二级缓存中将该bean删除
 				this.earlySingletonObjects.remove(beanName);
+
+				//记录已经注册的单例Bean名称.
 				this.registeredSingletons.add(beanName);
 			}
 		}
@@ -176,6 +187,7 @@ public class DefaultSingletonBeanRegistry extends SimpleAliasRegistry implements
 	 * @param allowEarlyReference whether early references should be created or not
 	 * @return the registered singleton object, or {@code null} if none found
 	 */
+	//通过三级缓存获取单例bean
 	@Nullable
 	protected Object getSingleton(String beanName, boolean allowEarlyReference) {
 		// Quick check for existing instance without full singleton lock
